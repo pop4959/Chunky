@@ -16,10 +16,6 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.popcraft.chunky.command.CommandArguments;
 import org.popcraft.chunky.command.CommandLiteral;
 import org.popcraft.chunky.command.brigadier.NeoForgeCommand;
-import org.popcraft.chunky.event.task.GenerationTaskFinishEvent;
-import org.popcraft.chunky.event.task.GenerationTaskUpdateEvent;
-import org.popcraft.chunky.listeners.bossbar.BossBarTaskFinishListener;
-import org.popcraft.chunky.listeners.bossbar.BossBarTaskUpdateListener;
 import org.popcraft.chunky.platform.NeoForgeSender;
 import org.popcraft.chunky.platform.NeoForgeServer;
 import org.popcraft.chunky.platform.impl.GsonConfig;
@@ -49,8 +45,6 @@ public class ChunkyNeoForge {
         if (chunky.getConfig().getContinueOnRestart()) {
             chunky.getCommands().get(CommandLiteral.CONTINUE).execute(chunky.getServer().getConsole(), CommandArguments.empty());
         }
-        chunky.getEventBus().subscribe(GenerationTaskUpdateEvent.class, new BossBarTaskUpdateListener(bossBars));
-        chunky.getEventBus().subscribe(GenerationTaskFinishEvent.class, new BossBarTaskFinishListener(bossBars));
     }
 
     @SubscribeEvent

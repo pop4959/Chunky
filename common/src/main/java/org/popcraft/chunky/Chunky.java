@@ -27,6 +27,11 @@ import org.popcraft.chunky.command.TrimCommand;
 import org.popcraft.chunky.command.WorldBorderCommand;
 import org.popcraft.chunky.command.WorldCommand;
 import org.popcraft.chunky.event.EventBus;
+import org.popcraft.chunky.event.task.GenerationTaskFinishEvent;
+import org.popcraft.chunky.event.task.GenerationTaskUpdateEvent;
+import org.popcraft.chunky.listeners.BossBarTaskFinishListener;
+import org.popcraft.chunky.listeners.BossBarTaskUpdateListener;
+import org.popcraft.chunky.platform.BossBar;
 import org.popcraft.chunky.platform.Config;
 import org.popcraft.chunky.platform.Sender;
 import org.popcraft.chunky.platform.Server;
@@ -60,6 +65,7 @@ public class Chunky {
     private final Map<String, GenerationTask> generationTasks = new ConcurrentHashMap<>();
     private final Map<String, TrimCommand.Task> trimTasks = new ConcurrentHashMap<>();
     private final Map<String, PendingAction> pendingActions = new HashMap<>();
+    private final Map<String, BossBar> bossBars = new ConcurrentHashMap<>();
     private final RegionCache regionCache = new RegionCache();
     private final double limit;
     private final Version version;
@@ -72,6 +78,8 @@ public class Chunky {
         this.config = config;
         this.taskLoader = new TaskLoader(this);
         this.eventBus = new EventBus();
+        this.eventBus.subscribe(GenerationTaskUpdateEvent.class, new BossBarTaskUpdateListener(bossBars));
+        this.eventBus.subscribe(GenerationTaskFinishEvent.class, new BossBarTaskFinishListener(bossBars));
         new TaskLogger(this).register(eventBus);
         this.selection = Selection.builder(this, server.getWorlds().get(0));
         this.limit = loadLimit().orElse(Double.MAX_VALUE);
