@@ -2,6 +2,7 @@ package org.popcraft.chunky.command;
 
 public final class CommandLiteral {
     public static final String BORDER = "border";
+    public static final String BOSS_BAR = "bossbar";
     public static final String CANCEL = "cancel";
     public static final String CENTER = "center";
     public static final String CENTER_X = "centerX";

@@ -49,6 +49,7 @@ public abstract class BrigadierCommand<S> {
                 .executes(this::execute);
         registerCommand(command, CommandLiteral.CANCEL,
                 greedyWorld());
+        registerCommand(command, CommandLiteral.BOSS_BAR);
         registerCommand(command, CommandLiteral.CENTER,
                 argument(CommandLiteral.X, word()),
                 argument(CommandLiteral.Z, word()));

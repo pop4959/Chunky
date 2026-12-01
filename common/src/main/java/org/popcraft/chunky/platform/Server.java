@@ -23,4 +23,6 @@ public interface Server {
     Optional<Player> getPlayer(String name);
 
     Config getConfig();
+
+    BossBar createBossBar(World world);
 }

@@ -1,5 +1,9 @@
 package org.popcraft.chunky.platform;
 
+import org.bukkit.Bukkit;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarFlag;
+import org.bukkit.boss.BarStyle;
 import org.popcraft.chunky.ChunkyBukkit;
 import org.popcraft.chunky.integration.Integration;
 
@@ -62,5 +66,29 @@ public class BukkitServer implements Server {
     @Override
     public Config getConfig() {
         return plugin.getChunky().getConfig();
+    }
+    @Override
+    public BossBar createBossBar(World world) {
+        final org.bukkit.boss.BossBar bossBar = this.plugin.getServer().createBossBar(
+                world.getKey(),
+                bossBarColor(world),
+                BarStyle.SOLID
+        );
+        bossBar.removeFlag(BarFlag.DARKEN_SKY);
+        bossBar.removeFlag(BarFlag.PLAY_BOSS_MUSIC);
+        bossBar.removeFlag(BarFlag.CREATE_FOG);
+        return new BukkitBossBar(bossBar);
+    }
+
+    private static BarColor bossBarColor(World world) {
+        if (world instanceof BukkitWorld paperWorld) {
+            return switch (paperWorld.getEnvironment()) {
+                case NORMAL -> BarColor.GREEN;
+                case NETHER -> BarColor.RED;
+                case THE_END -> BarColor.PURPLE;
+                default -> BarColor.BLUE;
+            };
+        }
+        return BarColor.BLUE;
     }
 }
