@@ -4,6 +4,7 @@ import org.popcraft.chunky.Chunky;
 import org.popcraft.chunky.GenerationTask;
 import org.popcraft.chunky.event.task.GenerationTaskUpdateEvent;
 import org.popcraft.chunky.platform.BossBar;
+import org.popcraft.chunky.platform.Player;
 import org.popcraft.chunky.platform.World;
 
 import java.util.Map;
@@ -23,8 +24,13 @@ public class BossBarTaskUpdateListener implements Consumer<GenerationTaskUpdateE
         final World world = task.getSelection().world();
         final String worldKey = world.getKey();
 
-        final BossBar bossBar = this.bossBars.computeIfAbsent(worldKey, chunky.getServer()::createBossBar);
+        final BossBar bossBar = this.bossBars.computeIfAbsent(worldKey, _ -> chunky.getServer().createBossBar(world));
         bossBar.addSinglePlayerPlayer();
+        for (final Player player : chunky.getServer().getPlayers()) {
+            if (chunky.isBossBarEnabled(player)) {
+                bossBar.addPlayer(player);
+            }
+        }
 
         final GenerationTask.Progress progress = task.getProgress();
         bossBar.setName(String.format("%s | %s%% | %s:%s:%s",

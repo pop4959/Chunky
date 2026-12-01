@@ -24,5 +24,5 @@ public interface Server {
 
     Config getConfig();
 
-    BossBar createBossBar(String identifier);
+    BossBar createBossBar(World world);
 }

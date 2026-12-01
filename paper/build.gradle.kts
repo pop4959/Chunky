@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.hangar.publish)
+    id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
 repositories {
@@ -26,6 +27,10 @@ tasks {
             attributes("paperweight-mappings-namespace" to "mojang")
         }
         archiveFileName.set("${project.property("artifactName")}-Paper-${project.version}.jar")
+    }
+
+    runServer {
+        minecraftVersion("26.3")
     }
 }
 

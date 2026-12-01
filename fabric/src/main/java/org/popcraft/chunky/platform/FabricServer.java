@@ -82,11 +82,11 @@ public class FabricServer implements Server {
     }
 
     @Override
-    public BossBar createBossBar(String identifier) {
+    public BossBar createBossBar(World world) {
         final ServerBossEvent bossBar = new ServerBossEvent(
                 UUID.randomUUID(),
-                Component.nullToEmpty(identifier),
-                bossBarColor(Identifier.parse(identifier)),
+                Component.nullToEmpty(world.getKey()),
+                bossBarColor(Identifier.tryParse(world.getKey())),
                 BossEvent.BossBarOverlay.PROGRESS
         );
         bossBar.setDarkenScreen(false);

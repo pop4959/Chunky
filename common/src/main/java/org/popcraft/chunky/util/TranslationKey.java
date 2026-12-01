@@ -5,6 +5,7 @@ public final class TranslationKey {
     public static final String BORDER_LOAD_FAILED = "border_load_failed";
     public static final String BORDER_SAVE_FAILED = "border_save_failed";
     public static final String COMMAND_NO_PERMISSION = "command_no_permission";
+    public static final String COMMAND_PLAYER_ONLY = "command_player_only";
     public static final String DISABLED = "disabled";
     public static final String ENABLED = "enabled";
     public static final String ERROR_PAUSE_WHEN_EMPTY_SECONDS = "error_pause_when_empty_seconds";
@@ -18,6 +19,8 @@ public final class TranslationKey {
     public static final String FORMAT_BORDER_NO_BORDER = "format_border_no_border";
     public static final String FORMAT_BORDER_REMOVE = "format_border_remove";
     public static final String FORMAT_BORDER_WRAP = "format_border_wrap";
+    public static final String FORMAT_BOSS_BAR_ENABLED = "format_boss_bar_enabled";
+    public static final String FORMAT_BOSS_BAR_DISABLED = "format_boss_bar_disabled";
     public static final String FORMAT_CANCEL = "format_cancel";
     public static final String FORMAT_CANCEL_ALL = "format_cancel_all";
     public static final String FORMAT_CANCEL_CONFIRM = "format_cancel_confirm";

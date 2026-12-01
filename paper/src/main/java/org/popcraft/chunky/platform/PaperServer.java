@@ -1,15 +1,13 @@
 package org.popcraft.chunky.platform;
 
 import org.bukkit.NamespacedKey;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarFlag;
+import org.bukkit.boss.BarStyle;
 import org.popcraft.chunky.ChunkyPaper;
 import org.popcraft.chunky.integration.Integration;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class PaperServer implements Server {
     private final ChunkyPaper plugin;
@@ -66,5 +64,30 @@ public class PaperServer implements Server {
     @Override
     public Config getConfig() {
         return plugin.getChunky().getConfig();
+    }
+
+    @Override
+    public BossBar createBossBar(World world) {
+        final org.bukkit.boss.BossBar bossBar = this.plugin.getServer().createBossBar(
+                world.getKey(),
+                bossBarColor(world),
+                BarStyle.SOLID
+        );
+        bossBar.removeFlag(BarFlag.DARKEN_SKY);
+        bossBar.removeFlag(BarFlag.PLAY_BOSS_MUSIC);
+        bossBar.removeFlag(BarFlag.CREATE_FOG);
+        return new PaperBossBar(bossBar);
+    }
+
+    private static BarColor bossBarColor(World world) {
+        if (world instanceof PaperWorld paperWorld) {
+            return switch (paperWorld.getEnvironment()) {
+                case NORMAL -> BarColor.GREEN;
+                case NETHER -> BarColor.RED;
+                case THE_END -> BarColor.PURPLE;
+                default -> BarColor.BLUE;
+            };
+        }
+        return BarColor.BLUE;
     }
 }

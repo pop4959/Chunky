@@ -225,6 +225,10 @@ public class PaperWorld implements World {
         return Files.isDirectory(directory) ? Optional.of(directory) : Optional.empty();
     }
 
+    public org.bukkit.World.Environment getEnvironment() {
+        return world.getEnvironment();
+    }
+
     public String getDimension() {
         return switch (world.getEnvironment()) {
             case NORMAL -> "overworld";

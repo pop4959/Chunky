@@ -2,39 +2,13 @@ package org.popcraft.chunky;
 
 import org.popcraft.chunky.api.ChunkyAPI;
 import org.popcraft.chunky.api.ChunkyAPIImpl;
-import org.popcraft.chunky.command.CancelCommand;
-import org.popcraft.chunky.command.CenterCommand;
-import org.popcraft.chunky.command.ChunkyCommand;
-import org.popcraft.chunky.command.CommandLiteral;
-import org.popcraft.chunky.command.ConfirmCommand;
-import org.popcraft.chunky.command.ContinueCommand;
-import org.popcraft.chunky.command.CornersCommand;
-import org.popcraft.chunky.command.DebugCommand;
-import org.popcraft.chunky.command.HelpCommand;
-import org.popcraft.chunky.command.LimitCommand;
-import org.popcraft.chunky.command.PatternCommand;
-import org.popcraft.chunky.command.PauseCommand;
-import org.popcraft.chunky.command.ProgressCommand;
-import org.popcraft.chunky.command.QuietCommand;
-import org.popcraft.chunky.command.RadiusCommand;
-import org.popcraft.chunky.command.ReloadCommand;
-import org.popcraft.chunky.command.SelectionCommand;
-import org.popcraft.chunky.command.ShapeCommand;
-import org.popcraft.chunky.command.SilentCommand;
-import org.popcraft.chunky.command.SpawnCommand;
-import org.popcraft.chunky.command.StartCommand;
-import org.popcraft.chunky.command.TrimCommand;
-import org.popcraft.chunky.command.WorldBorderCommand;
-import org.popcraft.chunky.command.WorldCommand;
+import org.popcraft.chunky.command.*;
 import org.popcraft.chunky.event.EventBus;
 import org.popcraft.chunky.event.task.GenerationTaskFinishEvent;
 import org.popcraft.chunky.event.task.GenerationTaskUpdateEvent;
 import org.popcraft.chunky.listeners.BossBarTaskFinishListener;
 import org.popcraft.chunky.listeners.BossBarTaskUpdateListener;
-import org.popcraft.chunky.platform.BossBar;
-import org.popcraft.chunky.platform.Config;
-import org.popcraft.chunky.platform.Sender;
-import org.popcraft.chunky.platform.Server;
+import org.popcraft.chunky.platform.*;
 import org.popcraft.chunky.util.Input;
 import org.popcraft.chunky.util.PendingAction;
 import org.popcraft.chunky.util.PlayerPauseTask;
@@ -49,10 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Properties;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class Chunky {
@@ -66,6 +37,7 @@ public class Chunky {
     private final Map<String, TrimCommand.Task> trimTasks = new ConcurrentHashMap<>();
     private final Map<String, PendingAction> pendingActions = new HashMap<>();
     private final Map<String, BossBar> bossBars = new ConcurrentHashMap<>();
+    private final Set<UUID> bossBarsEnabled = Collections.synchronizedSet(new HashSet<>());
     private final RegionCache regionCache = new RegionCache();
     private final double limit;
     private final Version version;
@@ -122,6 +94,7 @@ public class Chunky {
 
     private Map<String, ChunkyCommand> loadCommands() {
         final Map<String, ChunkyCommand> commandMap = new HashMap<>();
+        commandMap.put(CommandLiteral.BOSS_BAR, new BossBarCommand(this));
         commandMap.put(CommandLiteral.CANCEL, new CancelCommand(this));
         commandMap.put(CommandLiteral.CENTER, new CenterCommand(this));
         commandMap.put(CommandLiteral.CONFIRM, new ConfirmCommand(this));
@@ -211,5 +184,21 @@ public class Chunky {
 
     public ChunkyAPI getApi() {
         return api;
+    }
+
+    public Collection<BossBar> getBossBars() {
+        return this.bossBars.values();
+    }
+
+    public boolean isBossBarEnabled(Player player) {
+        return this.bossBarsEnabled.contains(player.getUUID());
+    }
+
+    public void setBossBarEnabled(Player player, boolean value) {
+        if (value) {
+            this.bossBarsEnabled.add(player.getUUID());
+        } else {
+            this.bossBarsEnabled.remove(player.getUUID());
+        }
     }
 }
