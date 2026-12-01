@@ -29,6 +29,8 @@ public class BossBarTaskUpdateListener implements Consumer<GenerationTaskUpdateE
         for (final Player player : chunky.getServer().getPlayers()) {
             if (chunky.isBossBarEnabled(player)) {
                 bossBar.addPlayer(player);
+            } else {
+                bossBar.removePlayer(player);
             }
         }
 

@@ -85,8 +85,8 @@ public class NeoForgeServer implements Server {
     public BossBar createBossBar(World world) {
         final ServerBossEvent bossBar = new ServerBossEvent(
                 UUID.randomUUID(),
-                Component.nullToEmpty(world),
-                bossBarColor(Identifier.parse(world)),
+                Component.nullToEmpty(world.getKey()),
+                bossBarColor(Identifier.tryParse(world.getKey())),
                 BossEvent.BossBarOverlay.PROGRESS
         );
         bossBar.setDarkenScreen(false);

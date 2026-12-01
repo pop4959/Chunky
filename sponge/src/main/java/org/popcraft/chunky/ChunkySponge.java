@@ -82,6 +82,15 @@ public class ChunkySponge {
 
     @Listener
     public void onRegisterCommand(final RegisterCommandEvent<Command.Parameterized> event) {
+        final Command.Parameterized bossBarCommand = Command.builder()
+                .permission("chunky.command.bossbar")
+                .terminal(true)
+                .executor(ctx -> {
+                    final List<String> args = new ArrayList<>();
+                    executeSpongeCommand(ctx, CommandLiteral.BOSS_BAR, args);
+                    return CommandResult.success();
+                })
+                .build();
         final Command.Parameterized cancelCommand = Command.builder()
                 .permission("chunky.command.cancel")
                 .addParameters(Parameter.world().key(CommandLiteral.WORLD).terminal().build())
@@ -350,6 +359,7 @@ public class ChunkySponge {
                 .build();
         event.register(this.container, Command.builder()
                 .permission("chunky.command.base")
+                .addChild(bossBarCommand, CommandLiteral.BOSS_BAR)
                 .addChild(cancelCommand, CommandLiteral.CANCEL)
                 .addChild(centerCommand, CommandLiteral.CENTER)
                 .addChild(confirmCommand, CommandLiteral.CONFIRM)

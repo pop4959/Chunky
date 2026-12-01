@@ -4,6 +4,7 @@ import org.bukkit.Effect;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
+import org.bukkit.World.Environment;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -215,16 +216,16 @@ public class BukkitWorld implements World {
             return Optional.empty();
         }
         final NamespacedKey worldKey = world.getKey();
-        final org.bukkit.World.Environment environment = world.getEnvironment();
+        final Environment environment = world.getEnvironment();
         final String parent;
         final String dimension;
-        if (org.bukkit.World.Environment.NETHER.equals(environment)) {
+        if (Environment.NETHER.equals(environment)) {
             parent = "DIM-1";
             dimension = "the_nether";
-        } else if (org.bukkit.World.Environment.THE_END.equals(environment)) {
+        } else if (Environment.THE_END.equals(environment)) {
             parent = "DIM1";
             dimension = "the_end";
-        } else if (org.bukkit.World.Environment.CUSTOM.equals(environment)) {
+        } else if (Environment.CUSTOM.equals(environment)) {
             parent = "";
             dimension = worldKey.getKey();
         } else {
@@ -243,6 +244,10 @@ public class BukkitWorld implements World {
             directory = spigotDir;
         }
         return Files.isDirectory(directory) ? Optional.of(directory) : Optional.empty();
+    }
+
+    public Environment getEnvironment() {
+        return world.getEnvironment();
     }
 
     public String getDimension() {

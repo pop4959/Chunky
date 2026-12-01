@@ -29,7 +29,6 @@ public class ChunkyNeoForge {
     public static final String MOD_ID = "chunky";
     public static final boolean MOONRISE_LOADED = ModList.get().isLoaded("moonrise");
     private Chunky chunky;
-    private final Map<Identifier, ServerBossEvent> bossBars = new ConcurrentHashMap<>();
 
     public ChunkyNeoForge() {
         NeoForge.EVENT_BUS.register(this);

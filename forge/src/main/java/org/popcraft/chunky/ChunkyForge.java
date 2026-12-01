@@ -28,7 +28,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ChunkyForge {
     public static final String MOD_ID = "chunky";
     private Chunky chunky;
-    private final Map<Identifier, ServerBossEvent> bossBars = new ConcurrentHashMap<>();
 
     public ChunkyForge() {
         MinecraftForge.EVENT_BUS.register(this);

@@ -1,15 +1,14 @@
 package org.popcraft.chunky.platform;
 
+import net.kyori.adventure.bossbar.BossBar.Color;
+import net.kyori.adventure.bossbar.BossBar.Flag;
+import net.kyori.adventure.bossbar.BossBar.Overlay;
+import net.kyori.adventure.text.Component;
 import org.popcraft.chunky.ChunkySponge;
 import org.popcraft.chunky.integration.Integration;
 import org.spongepowered.api.ResourceKey;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class SpongeServer implements Server {
     private static final int MAX_WORLD_SIZE = 29999984;
@@ -63,5 +62,20 @@ public class SpongeServer implements Server {
     @Override
     public Config getConfig() {
         return plugin.getChunky().getConfig();
+    }
+
+    @Override
+    public BossBar createBossBar(World world) {
+        final net.kyori.adventure.bossbar.BossBar bossBar = net.kyori.adventure.bossbar.BossBar.bossBar(
+                Component.text(world.getKey()),
+                0.0f,
+                Color.WHITE,
+                Overlay.PROGRESS
+        );
+
+        bossBar.removeFlag(Flag.DARKEN_SCREEN);
+        bossBar.removeFlag(Flag.PLAY_BOSS_MUSIC);
+        bossBar.removeFlag(Flag.CREATE_WORLD_FOG);
+        return new SpongeBossBar(bossBar, this.plugin.getGame().server());
     }
 }
