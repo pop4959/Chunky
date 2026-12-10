@@ -2,6 +2,8 @@ package org.popcraft.chunky.command.brigadier;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -17,16 +19,9 @@ import org.popcraft.chunky.platform.Sender;
 
 import java.util.Arrays;
 import java.util.Map;
-
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
-import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
-import static com.mojang.brigadier.arguments.StringArgumentType.string;
-import static com.mojang.brigadier.arguments.StringArgumentType.word;
+import java.util.function.Predicate;
 
 public abstract class BrigadierCommand<S> {
-    private final SuggestionProvider<S> suggestions = (context, builder) -> CommandSuggestions.suggest(getChunky(), context, builder);
-    private final SuggestionProvider<S> worldSuggestions = (context, builder) -> WorldSuggestions.suggest(getChunky(), builder);
-
     protected abstract Chunky getChunky();
 
     protected abstract Sender getSender(S source);
@@ -37,92 +32,130 @@ public abstract class BrigadierCommand<S> {
         return worldArgumentType();
     }
 
+    protected ArgumentType<?> integerArgumentType() {
+        return IntegerArgumentType.integer();
+    }
+
+    protected ArgumentType<?> wordArgumentType() {
+        return StringArgumentType.word();
+    }
+
+    protected ArgumentType<?> stringArgumentType() {
+        return StringArgumentType.string();
+    }
+
+    protected ArgumentType<?> greedyStringArgumentType() {
+        return StringArgumentType.greedyString();
+    }
+
+    protected SuggestionProvider<S> commandSuggestions() {
+        return (context, builder) -> CommandSuggestions.suggest(getChunky(), context, builder);
+    }
+
+    protected SuggestionProvider<S> worldSuggestions() {
+        return (context, builder) -> WorldSuggestions.suggest(getChunky(), builder);
+    }
+
     protected abstract boolean hasPermission(S source);
 
     protected boolean hasPermission(final S source, final String command) {
         return true;
     }
 
+    protected Predicate<S> requirement() {
+        return this::hasPermission;
+    }
+
+    protected Predicate<S> commandRequirement(final String command) {
+        return source -> hasPermission(source, command);
+    }
+
+    protected Predicate<S> borderRequirement() {
+        return source -> isBorderAvailable() && hasPermission(source, CommandLiteral.BORDER);
+    }
+
     public LiteralArgumentBuilder<S> build() {
+        final SuggestionProvider<S> suggestions = commandSuggestions();
+        final SuggestionProvider<S> worldSuggestions = worldSuggestions();
         final LiteralArgumentBuilder<S> command = literal(CommandLiteral.CHUNKY)
-                .requires(this::hasPermission)
+                .requires(requirement())
                 .executes(this::execute);
         registerCommand(command, CommandLiteral.CANCEL,
-                greedyWorld());
+                greedyWorld(worldSuggestions));
         registerCommand(command, CommandLiteral.CENTER,
-                argument(CommandLiteral.X, word()),
-                argument(CommandLiteral.Z, word()));
+                argument(CommandLiteral.X, wordArgumentType()),
+                argument(CommandLiteral.Z, wordArgumentType()));
         registerCommand(command, CommandLiteral.CONFIRM);
         registerCommand(command, CommandLiteral.CONTINUE,
-                greedyWorld());
+                greedyWorld(worldSuggestions));
         registerCommand(command, CommandLiteral.CORNERS,
-                argument(CommandLiteral.X1, word()),
-                argument(CommandLiteral.Z1, word()),
-                argument(CommandLiteral.X2, word()),
-                argument(CommandLiteral.Z2, word()));
+                argument(CommandLiteral.X1, wordArgumentType()),
+                argument(CommandLiteral.Z1, wordArgumentType()),
+                argument(CommandLiteral.X2, wordArgumentType()),
+                argument(CommandLiteral.Z2, wordArgumentType()));
         registerCommand(command, CommandLiteral.DEBUG,
                 literal(CommandLiteral.MAP));
         registerCommand(command, CommandLiteral.HELP,
-                argument(CommandLiteral.PAGE, integer()));
+                argument(CommandLiteral.PAGE, integerArgumentType()));
         registerCommand(command, CommandLiteral.LIMIT,
-                argument(CommandLiteral.RATE, integer()));
+                argument(CommandLiteral.RATE, integerArgumentType()));
         registerCommand(command, CommandLiteral.PATTERN,
-                suggestedArgument(CommandLiteral.PATTERN, string()),
-                argument(CommandLiteral.VALUE, string()));
+                suggestedArgument(CommandLiteral.PATTERN, stringArgumentType(), suggestions),
+                argument(CommandLiteral.VALUE, stringArgumentType()));
         registerCommand(command, CommandLiteral.PAUSE,
-                greedyWorld());
+                greedyWorld(worldSuggestions));
         registerCommand(command, CommandLiteral.PROGRESS);
         registerCommand(command, CommandLiteral.QUIET,
-                argument(CommandLiteral.INTERVAL, integer()));
+                argument(CommandLiteral.INTERVAL, integerArgumentType()));
         registerCommand(command, CommandLiteral.RADIUS,
-                argument(CommandLiteral.RADIUS, word()),
-                argument(CommandLiteral.RADIUS_Z, word()));
+                argument(CommandLiteral.RADIUS, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_Z, wordArgumentType()));
         registerCommand(command, CommandLiteral.RELOAD,
-                suggestedArgument(CommandLiteral.TYPE, word()));
+                suggestedArgument(CommandLiteral.TYPE, wordArgumentType(), suggestions));
         registerCommand(command, CommandLiteral.SELECTION);
         registerCommand(command, CommandLiteral.SHAPE,
-                suggestedArgument(CommandLiteral.SHAPE, string()));
+                suggestedArgument(CommandLiteral.SHAPE, stringArgumentType(), suggestions));
         registerCommand(command, CommandLiteral.SILENT);
         registerCommand(command, CommandLiteral.SPAWN);
         registerCommand(command, CommandLiteral.START,
-                world(),
-                suggestedArgument(CommandLiteral.SHAPE, string()),
-                argument(CommandLiteral.CENTER_X, word()),
-                argument(CommandLiteral.CENTER_Z, word()),
-                argument(CommandLiteral.RADIUS_X, word()),
-                argument(CommandLiteral.RADIUS_Z, word()));
+                world(worldSuggestions),
+                suggestedArgument(CommandLiteral.SHAPE, stringArgumentType(), suggestions),
+                argument(CommandLiteral.CENTER_X, wordArgumentType()),
+                argument(CommandLiteral.CENTER_Z, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_X, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_Z, wordArgumentType()));
         registerCommand(command, CommandLiteral.TRIM,
-                world(),
-                suggestedArgument(CommandLiteral.SHAPE, string()),
-                argument(CommandLiteral.CENTER_X, word()),
-                argument(CommandLiteral.CENTER_Z, word()),
-                argument(CommandLiteral.RADIUS_X, word()),
-                argument(CommandLiteral.RADIUS_Z, word()),
-                suggestedArgument(CommandLiteral.TRIM_MODE, string()),
-                suggestedArgument(CommandLiteral.FILTERS, greedyString()));
+                world(worldSuggestions),
+                suggestedArgument(CommandLiteral.SHAPE, stringArgumentType(), suggestions),
+                argument(CommandLiteral.CENTER_X, wordArgumentType()),
+                argument(CommandLiteral.CENTER_Z, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_X, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_Z, wordArgumentType()),
+                suggestedArgument(CommandLiteral.TRIM_MODE, stringArgumentType(), suggestions),
+                suggestedArgument(CommandLiteral.FILTERS, greedyStringArgumentType(), suggestions));
         registerCommand(command, CommandLiteral.WORLDBORDER,
-                world());
+                world(worldSuggestions));
         registerCommand(command, CommandLiteral.WORLD,
-                greedyWorld());
+                greedyWorld(worldSuggestions));
         final LiteralArgumentBuilder<S> borderCommand = literal(CommandLiteral.BORDER)
-                .requires(source -> isBorderAvailable() && hasPermission(source, CommandLiteral.BORDER));
+                .requires(borderRequirement());
         registerArguments(borderCommand, literal(CommandLiteral.ADD),
-                world(),
-                suggestedArgument(CommandLiteral.SHAPE, string()),
-                argument(CommandLiteral.CENTER_X, word()),
-                argument(CommandLiteral.CENTER_Z, word()),
-                argument(CommandLiteral.RADIUS_X, word()),
-                argument(CommandLiteral.RADIUS_Z, word()));
+                world(worldSuggestions),
+                suggestedArgument(CommandLiteral.SHAPE, stringArgumentType(), suggestions),
+                argument(CommandLiteral.CENTER_X, wordArgumentType()),
+                argument(CommandLiteral.CENTER_Z, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_X, wordArgumentType()),
+                argument(CommandLiteral.RADIUS_Z, wordArgumentType()));
         registerArguments(borderCommand, literal(CommandLiteral.BYPASS),
-                suggestedArgument(CommandLiteral.PLAYER, word()));
+                suggestedArgument(CommandLiteral.PLAYER, wordArgumentType(), suggestions));
         registerArguments(borderCommand, literal(CommandLiteral.HELP));
         registerArguments(borderCommand, literal(CommandLiteral.LIST));
         registerArguments(borderCommand, literal(CommandLiteral.LOAD),
-                world());
+                world(worldSuggestions));
         registerArguments(borderCommand, literal(CommandLiteral.REMOVE),
-                world());
+                world(worldSuggestions));
         registerArguments(borderCommand, literal(CommandLiteral.WRAP),
-                suggestedArgument(CommandLiteral.WRAP, word()));
+                suggestedArgument(CommandLiteral.WRAP, wordArgumentType(), suggestions));
         registerArguments(command, borderCommand);
         return command;
     }
@@ -137,7 +170,7 @@ public abstract class BrigadierCommand<S> {
         return Command.SINGLE_SUCCESS;
     }
 
-    private boolean isBorderAvailable() {
+    protected boolean isBorderAvailable() {
         final Chunky chunky = getChunky();
         return chunky != null && chunky.getCommands().containsKey(CommandLiteral.BORDER);
     }
@@ -150,21 +183,21 @@ public abstract class BrigadierCommand<S> {
         return RequiredArgumentBuilder.argument(name, type);
     }
 
-    private <T> RequiredArgumentBuilder<S, T> suggestedArgument(final String name, final ArgumentType<T> type) {
+    private <T> RequiredArgumentBuilder<S, T> suggestedArgument(final String name, final ArgumentType<T> type, final SuggestionProvider<S> suggestions) {
         return argument(name, type).suggests(suggestions);
     }
 
-    private RequiredArgumentBuilder<S, ?> world() {
+    private RequiredArgumentBuilder<S, ?> world(final SuggestionProvider<S> worldSuggestions) {
         return argument(CommandLiteral.WORLD, worldArgumentType()).suggests(worldSuggestions);
     }
 
-    private RequiredArgumentBuilder<S, ?> greedyWorld() {
+    private RequiredArgumentBuilder<S, ?> greedyWorld(final SuggestionProvider<S> worldSuggestions) {
         return argument(CommandLiteral.WORLD, greedyWorldArgumentType()).suggests(worldSuggestions);
     }
 
     @SafeVarargs
     private void registerCommand(final LiteralArgumentBuilder<S> command, final String name, final ArgumentBuilder<S, ?>... arguments) {
-        registerArguments(command, literal(name).requires(source -> hasPermission(source, name)), arguments);
+        registerArguments(command, literal(name).requires(commandRequirement(name)), arguments);
     }
 
     @SafeVarargs
