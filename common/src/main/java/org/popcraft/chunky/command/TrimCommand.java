@@ -304,7 +304,7 @@ public class TrimCommand implements ChunkyCommand {
     }
 
     public static final class Task {
-        private boolean cancelled;
+        private volatile boolean cancelled;
 
         public boolean isCancelled() {
             return cancelled;

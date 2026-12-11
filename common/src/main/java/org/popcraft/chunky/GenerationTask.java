@@ -41,7 +41,8 @@ public class GenerationTask implements Runnable {
     private final RegionCache.WorldState worldState;
     private final RateLimiter rateLimiter;
     private ChunkIterator chunkIterator;
-    private boolean stopped, cancelled, continued;
+    private volatile boolean stopped, cancelled;
+    private boolean continued;
     private long prevTime;
     private long lastAutomaticSave, autoSaveCount, autoSaveTime;
     private String owner;
