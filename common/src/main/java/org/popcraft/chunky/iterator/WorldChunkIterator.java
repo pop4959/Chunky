@@ -7,6 +7,7 @@ import org.popcraft.chunky.nbt.TagType;
 import org.popcraft.chunky.nbt.util.Chunk;
 import org.popcraft.chunky.nbt.util.ChunkFilter;
 import org.popcraft.chunky.nbt.util.RegionFile;
+import org.popcraft.chunky.shape.ShapeType;
 import org.popcraft.chunky.util.ChunkCoordinate;
 import org.popcraft.chunky.util.Hilbert;
 import org.popcraft.chunky.util.Parameter;
@@ -47,10 +48,12 @@ public class WorldChunkIterator implements ChunkIterator {
 
     public WorldChunkIterator(final Selection selection) {
         this.chunky = selection.chunky();
+        final String shape = selection.shape();
+        final boolean useZ = ShapeType.RECTANGLE.equals(shape) || ShapeType.ELLIPSE.equals(shape) || ShapeType.OVAL.equals(shape);
         final int centerRegionX = selection.centerRegionX();
         final int centerRegionZ = selection.centerRegionZ();
         final int radiusRegionsX = selection.radiusRegionsX();
-        final int radiusRegionsZ = selection.radiusRegionsZ();
+        final int radiusRegionsZ = useZ ? selection.radiusRegionsZ() : selection.radiusRegionsX();
         this.minRegionX = centerRegionX - radiusRegionsX;
         this.minRegionZ = centerRegionZ - radiusRegionsZ;
         this.maxRegionX = centerRegionX + radiusRegionsX;
@@ -58,7 +61,7 @@ public class WorldChunkIterator implements ChunkIterator {
         final int centerChunkX = selection.centerChunkX();
         final int centerChunkZ = selection.centerChunkZ();
         final int radiusChunksX = selection.radiusChunksX();
-        final int radiusChunksZ = selection.radiusChunksZ();
+        final int radiusChunksZ = useZ ? selection.radiusChunksZ() : selection.radiusChunksX();
         this.minChunkX = centerChunkX - radiusChunksX;
         this.minChunkZ = centerChunkZ - radiusChunksZ;
         this.maxChunkX = centerChunkX + radiusChunksX;

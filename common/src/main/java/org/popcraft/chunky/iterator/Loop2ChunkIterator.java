@@ -1,6 +1,7 @@
 package org.popcraft.chunky.iterator;
 
 import org.popcraft.chunky.Selection;
+import org.popcraft.chunky.shape.ShapeType;
 import org.popcraft.chunky.util.ChunkCoordinate;
 
 import java.util.NoSuchElementException;
@@ -25,8 +26,10 @@ public class Loop2ChunkIterator implements ChunkIterator {
     }
 
     public Loop2ChunkIterator(final Selection selection) {
+        final String shape = selection.shape();
+        final boolean useZ = ShapeType.RECTANGLE.equals(shape) || ShapeType.ELLIPSE.equals(shape) || ShapeType.OVAL.equals(shape);
         final int radiusChunksX = selection.radiusChunksX();
-        final int radiusChunksZ = selection.radiusChunksZ();
+        final int radiusChunksZ = useZ ? selection.radiusChunksZ() : selection.radiusChunksX();
         final int centerChunkX = selection.centerChunkX();
         final int centerChunkZ = selection.centerChunkZ();
         this.x1 = centerChunkX - radiusChunksX;
@@ -36,7 +39,7 @@ public class Loop2ChunkIterator implements ChunkIterator {
         this.x = x1;
         this.z = z1;
         final int diameterChunksX = selection.diameterChunksX();
-        this.diameterChunksZ = selection.diameterChunksZ();
+        this.diameterChunksZ = useZ ? selection.diameterChunksZ() : selection.diameterChunksX();
         this.total = (long) diameterChunksX * diameterChunksZ;
     }
 
