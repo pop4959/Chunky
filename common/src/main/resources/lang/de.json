@@ -24,6 +24,7 @@
   "format_confirm": "Nichts zum Bestätigen!",
   "format_continue": "Aufgabe für %s wird fortgesetzt.",
   "format_continue_no_tasks": "Keine Aufgaben zum Fortsetzen.",
+  "format_debug_errors": "Error logging %s.",
   "format_debug_map": "Generation map for %s saved to %s. Full: %s, Unlit or unsaved: %s, Incomplete: %s, Invalid: %s, Not generated: %s",
   "format_debug_map_failed": "&cUnable to save generation map for %s (%s).",
   "format_debug_map_start": "Creating generation map for %s...",
