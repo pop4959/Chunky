@@ -24,6 +24,7 @@
   "format_confirm": "확인할 사항이 없습니다!",
   "format_continue": "%s에 대한 작업이 계속됩니다.",
   "format_continue_no_tasks": "계속할 작업이 없습니다.",
+  "format_debug_errors": "Error logging %s.",
   "format_debug_map": "Generation map for %s saved to %s. Full: %s, Unlit or unsaved: %s, Incomplete: %s, Invalid: %s, Not generated: %s",
   "format_debug_map_failed": "&cUnable to save generation map for %s (%s).",
   "format_debug_map_start": "Creating generation map for %s...",
