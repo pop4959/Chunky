@@ -1,7 +1,7 @@
 [versions]
 # build
 shadow = "9.6.1"
-neo-loom = "1.19.1"
+neo-loom = "1.19.5"
 sponge-gradle = "2.3.0"
 mod-publish = "04fb4ab"
 hangar-publish = "0.1.4"
@@ -18,15 +18,15 @@ bstats = "3.2.1"
 # paper
 paper-api = "26.3.build.186-stable"
 # minecraft
-minecraft = "26.1"
+minecraft = "26.4"
 # fabric
-fabric-loader = "0.18.5"
-fabric-api = "0.150.0+26.1.2"
+fabric-loader = "0.20.1"
+fabric-api = "0.169.3+26.4"
 # forge
-forge = "26.1-62.0.9"
+forge = "26.4-67.0.2"
 mixinextras = "0.5.3"
 # neoforge
-neoforge = "26.1.0.15-beta"
+neoforge = "26.4.0.16-beta"
 # sponge
 sponge-api = "12.0.0"
 annotations = "24.1.0"

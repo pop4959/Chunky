@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import org.popcraft.chunky.Chunky;
 import org.popcraft.chunky.command.ChunkyCommand;
@@ -17,6 +18,7 @@ import org.popcraft.chunky.platform.Sender;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
@@ -24,9 +26,6 @@ import static com.mojang.brigadier.arguments.StringArgumentType.string;
 import static com.mojang.brigadier.arguments.StringArgumentType.word;
 
 public abstract class BrigadierCommand<S> {
-    private final SuggestionProvider<S> suggestions = (context, builder) -> CommandSuggestions.suggest(getChunky(), context, builder);
-    private final SuggestionProvider<S> worldSuggestions = (context, builder) -> WorldSuggestions.suggest(getChunky(), builder);
-
     protected abstract Chunky getChunky();
 
     protected abstract Sender getSender(S source);
@@ -37,15 +36,43 @@ public abstract class BrigadierCommand<S> {
         return worldArgumentType();
     }
 
+    protected <T> ArgumentType<T> argumentType(final ArgumentType<T> type) {
+        return type;
+    }
+
+    protected SuggestionProvider<S> commandSuggestions() {
+        return (context, builder) -> CommandSuggestions.suggest(getChunky(), context, builder);
+    }
+
+    protected SuggestionProvider<S> worldSuggestions() {
+        return (context, builder) -> WorldSuggestions.suggest(getChunky(), builder);
+    }
+
     protected abstract boolean hasPermission(S source);
 
     protected boolean hasPermission(final S source, final String command) {
         return true;
     }
 
+    protected boolean canExecute(final S source) {
+        return true;
+    }
+
+    protected Predicate<S> commandRequirement() {
+        return this::hasPermission;
+    }
+
+    protected Predicate<S> subCommandRequirement(final String command) {
+        return source -> hasPermission(source, command);
+    }
+
+    protected Predicate<S> borderRequirement() {
+        return source -> isBorderAvailable() && hasPermission(source, CommandLiteral.BORDER);
+    }
+
     public LiteralArgumentBuilder<S> build() {
         final LiteralArgumentBuilder<S> command = literal(CommandLiteral.CHUNKY)
-                .requires(this::hasPermission)
+                .requires(commandRequirement())
                 .executes(this::execute);
         registerCommand(command, CommandLiteral.CANCEL,
                 greedyWorld());
@@ -114,7 +141,7 @@ public abstract class BrigadierCommand<S> {
         registerCommand(command, CommandLiteral.WORLD,
                 greedyWorld());
         final LiteralArgumentBuilder<S> borderCommand = literal(CommandLiteral.BORDER)
-                .requires(source -> isBorderAvailable() && hasPermission(source, CommandLiteral.BORDER));
+                .requires(borderRequirement());
         registerArguments(borderCommand, literal(CommandLiteral.ADD),
                 world(),
                 suggestedArgument(CommandLiteral.SHAPE, string()),
@@ -136,7 +163,10 @@ public abstract class BrigadierCommand<S> {
         return command;
     }
 
-    private int execute(final CommandContext<S> context) {
+    private int execute(final CommandContext<S> context) throws CommandSyntaxException {
+        if (!canExecute(context.getSource())) {
+            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
+        }
         final Map<String, ChunkyCommand> commands = getChunky().getCommands();
         final String input = context.getInput().substring(context.getLastChild().getNodes().getFirst().getRange().getStart());
         final String[] tokens = input.split(" ");
@@ -146,7 +176,7 @@ public abstract class BrigadierCommand<S> {
         return Command.SINGLE_SUCCESS;
     }
 
-    private boolean isBorderAvailable() {
+    protected boolean isBorderAvailable() {
         final Chunky chunky = getChunky();
         return chunky != null && chunky.getCommands().containsKey(CommandLiteral.BORDER);
     }
@@ -156,24 +186,24 @@ public abstract class BrigadierCommand<S> {
     }
 
     private <T> RequiredArgumentBuilder<S, T> argument(final String name, final ArgumentType<T> type) {
-        return RequiredArgumentBuilder.argument(name, type);
+        return RequiredArgumentBuilder.argument(name, argumentType(type));
     }
 
     private <T> RequiredArgumentBuilder<S, T> suggestedArgument(final String name, final ArgumentType<T> type) {
-        return argument(name, type).suggests(suggestions);
+        return argument(name, type).suggests(commandSuggestions());
     }
 
     private RequiredArgumentBuilder<S, ?> world() {
-        return argument(CommandLiteral.WORLD, worldArgumentType()).suggests(worldSuggestions);
+        return argument(CommandLiteral.WORLD, worldArgumentType()).suggests(worldSuggestions());
     }
 
     private RequiredArgumentBuilder<S, ?> greedyWorld() {
-        return argument(CommandLiteral.WORLD, greedyWorldArgumentType()).suggests(worldSuggestions);
+        return argument(CommandLiteral.WORLD, greedyWorldArgumentType()).suggests(worldSuggestions());
     }
 
     @SafeVarargs
     private void registerCommand(final LiteralArgumentBuilder<S> command, final String name, final ArgumentBuilder<S, ?>... arguments) {
-        registerArguments(command, literal(name).requires(source -> hasPermission(source, name)), arguments);
+        registerArguments(command, literal(name).requires(subCommandRequirement(name)), arguments);
     }
 
     @SafeVarargs

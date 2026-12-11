@@ -46,6 +46,7 @@ public class ChunkyFabric implements ModInitializer {
                 chunky.disable();
             }
         });
+        new FabricCommand(this).registerPermissions();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             final FabricCommand command = new FabricCommand(this);
             dispatcher.register(command.build());

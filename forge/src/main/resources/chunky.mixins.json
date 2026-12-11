@@ -9,7 +9,9 @@
     "ChunkHolderMixin",
     "ChunkMapMixin",
     "ChunkMapPatchMixin",
+    "CommandBoxMixin",
     "MinecraftServerMixin",
+    "ParseContextMixin",
     "RegionFileMixin",
     "ServerChunkCacheMixin",
     "ServerLevelMixin"

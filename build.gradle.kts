@@ -95,6 +95,7 @@ subprojects {
 
 val releaseVersion = "${project.property("version")}.$buildNumber"
 val releaseMinecraftVersions = "${project.property("releaseMinecraftVersions")}".split(",")
+val releaseModVersions = "${project.property("releaseModVersions")}".split(",")
 val releaseSpongeVersions = "${project.property("releaseSpongeVersions")}".split(",")
 
 publishMods {
@@ -106,11 +107,11 @@ publishMods {
     val modrinthOptions = modrinthOptions {
         accessToken.set(providers.environmentVariable("PUBLISH_TOKEN_MODRINTH"))
         projectId.set("${project.property("modrinthProjectId")}")
-        minecraftVersions.addAll(releaseMinecraftVersions)
+        minecraftVersions.addAll(releaseModVersions)
     }
     val curseforgeOptions = curseforgeOptions {
         accessToken.set(providers.environmentVariable("PUBLISH_TOKEN_CURSEFORGE"))
-        minecraftVersions.addAll(releaseMinecraftVersions)
+        minecraftVersions.addAll(releaseModVersions)
         client.set(true)
         server.set(true)
     }
@@ -125,11 +126,13 @@ publishMods {
         from(modrinthOptions)
         file.set(shadowJarFile("bukkit"))
         modLoaders.addAll("bukkit", "spigot")
+        minecraftVersions.set(releaseMinecraftVersions)
     }
     modrinth("modrinthPaper") {
         from(modrinthOptions)
         file.set(shadowJarFile("paper"))
         modLoaders.addAll("paper", "folia")
+        minecraftVersions.set(releaseMinecraftVersions)
     }
     modrinth("modrinthForge") {
         from(modrinthOptions)
