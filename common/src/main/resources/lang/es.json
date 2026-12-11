@@ -24,6 +24,7 @@
   "format_confirm": "¡No hay nada que confirmar!",
   "format_continue": "Tarea continuando para %s.",
   "format_continue_no_tasks": "No hay tareas que continuar.",
+  "format_debug_errors": "Error logging %s.",
   "format_debug_map": "Mapa de generación para %s guardado en %s. Completo: %s, Sin iluminación o sin guardar: %s, Incompleto: %s, Inválido: %s, No generado: %s",
   "format_debug_map_failed": "&cNo se pudo guardar el mapa de generación para %s (%s).",
   "format_debug_map_start": "Creando mapa de generación para %s...",
