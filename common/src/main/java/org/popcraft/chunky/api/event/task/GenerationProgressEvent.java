@@ -9,9 +9,9 @@ import org.popcraft.chunky.event.Event;
  * @param chunks   The number of chunks generated
  * @param complete If the generation task completed
  * @param progress The percent progress
- * @param hours    The number of hours elapsed for this task
- * @param minutes  The number of minutes elapsed for this task
- * @param seconds  The number of seconds elapsed for this task
+ * @param hours    The number of hours remaining, or elapsed if the task completed
+ * @param minutes  The number of minutes remaining, or elapsed if the task completed
+ * @param seconds  The number of seconds remaining, or elapsed if the task completed
  * @param rate     The current average generation rate
  * @param x        The current chunk's x coordinate
  * @param z        The current chunk's z coordinate
