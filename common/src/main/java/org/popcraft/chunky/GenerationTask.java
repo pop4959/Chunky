@@ -20,6 +20,7 @@ import org.popcraft.chunky.util.RegionStatusReader;
 import org.popcraft.chunky.util.TranslationKey;
 
 import java.util.Deque;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedDeque;
@@ -225,8 +226,12 @@ public class GenerationTask implements Runnable {
             cancelled = true;
             reason = GenerationCompleteEvent.Reason.COMPLETED;
         }
-        chunky.getTaskLoader().saveTask(this);
-        chunky.getGenerationTasks().remove(selection.world().getName());
+        final Map<String, GenerationTask> generationTasks = chunky.getGenerationTasks();
+        final String world = selection.world().getName();
+        if (generationTasks.getOrDefault(world, this) == this) {
+            chunky.getTaskLoader().saveTask(this);
+        }
+        generationTasks.remove(world, this);
         Thread.currentThread().setName(poolThreadName);
         chunky.getEventBus().call(new GenerationTaskFinishEvent(this));
         chunky.getEventBus().call(createCompleteEvent(reason));
