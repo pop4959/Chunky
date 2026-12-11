@@ -114,7 +114,7 @@ public final class Input {
     }
 
     public static boolean isPastWorldLimit(final double value) {
-        return Math.abs(value) > 3e7;
+        return Double.isNaN(value) || Math.abs(value) > 3e7;
     }
 
     public static String checkLanguage(final String language) {
