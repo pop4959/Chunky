@@ -144,6 +144,12 @@ public class ChunkySponge {
                     return CommandResult.success();
                 })
                 .build();
+        final Command.Parameterized debugErrorsCommand = Command.builder()
+                .executor(ctx -> {
+                    executeSpongeCommand(ctx, CommandLiteral.DEBUG, List.of(CommandLiteral.ERRORS));
+                    return CommandResult.success();
+                })
+                .build();
         final Command.Parameterized debugMapCommand = Command.builder()
                 .executor(ctx -> {
                     executeSpongeCommand(ctx, CommandLiteral.DEBUG, List.of(CommandLiteral.MAP));
@@ -152,6 +158,7 @@ public class ChunkySponge {
                 .build();
         final Command.Parameterized debugCommand = Command.builder()
                 .permission("chunky.command.debug")
+                .addChild(debugErrorsCommand, CommandLiteral.ERRORS)
                 .addChild(debugMapCommand, CommandLiteral.MAP)
                 .executor(ctx -> {
                     executeSpongeCommand(ctx, CommandLiteral.DEBUG, List.of());

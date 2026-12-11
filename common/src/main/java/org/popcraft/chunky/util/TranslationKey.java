@@ -26,6 +26,7 @@ public final class TranslationKey {
     public static final String FORMAT_CONFIRM = "format_confirm";
     public static final String FORMAT_CONTINUE = "format_continue";
     public static final String FORMAT_CONTINUE_NO_TASKS = "format_continue_no_tasks";
+    public static final String FORMAT_DEBUG_ERRORS = "format_debug_errors";
     public static final String FORMAT_DEBUG_MAP = "format_debug_map";
     public static final String FORMAT_DEBUG_MAP_FAILED = "format_debug_map_failed";
     public static final String FORMAT_DEBUG_MAP_START = "format_debug_map_start";

@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
+import static org.popcraft.chunky.util.Translator.translate;
+
 public class DebugCommand implements ChunkyCommand {
     private final Chunky chunky;
 
@@ -23,6 +25,12 @@ public class DebugCommand implements ChunkyCommand {
     @Override
     public void execute(final Sender sender, final CommandArguments arguments) {
         final String option = arguments.next().map(value -> value.toLowerCase(Locale.ROOT)).orElse("");
+        if (CommandLiteral.ERRORS.equals(option)) {
+            chunky.setDebugErrors(!chunky.isDebugErrors());
+            final String status = translate(chunky.isDebugErrors() ? TranslationKey.ENABLED : TranslationKey.DISABLED);
+            sender.sendMessagePrefixed(TranslationKey.FORMAT_DEBUG_ERRORS, status);
+            return;
+        }
         if (!CommandLiteral.MAP.equals(option)) {
             sender.sendMessage(TranslationKey.HELP_DEBUG);
             return;
@@ -53,7 +61,7 @@ public class DebugCommand implements ChunkyCommand {
     @Override
     public List<String> suggestions(final CommandArguments arguments) {
         if (arguments.size() == 1) {
-            return List.of(CommandLiteral.MAP);
+            return List.of(CommandLiteral.ERRORS, CommandLiteral.MAP);
         }
         return List.of();
     }

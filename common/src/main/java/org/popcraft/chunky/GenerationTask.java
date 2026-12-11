@@ -207,6 +207,9 @@ public class GenerationTask implements Runnable {
                     }).whenComplete((ignored, throwable) -> {
                         rateLimiter.release(rateWindow);
                         working.release();
+                        if (throwable != null && !stopped && chunky.isDebugErrors()) {
+                            throwable.printStackTrace();
+                        }
                         update(chunk.x(), chunk.z(), throwable == null);
                     });
             autoSave();

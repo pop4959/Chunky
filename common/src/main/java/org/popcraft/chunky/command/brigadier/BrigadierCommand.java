@@ -61,6 +61,8 @@ public abstract class BrigadierCommand<S> {
                 argument(CommandLiteral.X2, word()),
                 argument(CommandLiteral.Z2, word()));
         registerCommand(command, CommandLiteral.DEBUG,
+                literal(CommandLiteral.ERRORS));
+        registerCommand(command, CommandLiteral.DEBUG,
                 literal(CommandLiteral.MAP));
         registerCommand(command, CommandLiteral.HELP,
                 argument(CommandLiteral.PAGE, integer()));

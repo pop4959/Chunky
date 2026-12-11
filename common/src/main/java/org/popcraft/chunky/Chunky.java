@@ -66,6 +66,7 @@ public class Chunky {
     private final Map<String, ChunkyCommand> commands;
     private final ChunkyAPI api;
     private final PlayerPauseTask playerPauseTask;
+    private volatile boolean debugErrors = Boolean.getBoolean("chunky.debugErrors");
 
     public Chunky(final Server server, final Config config) {
         this.server = server;
@@ -203,5 +204,13 @@ public class Chunky {
 
     public ChunkyAPI getApi() {
         return api;
+    }
+
+    public boolean isDebugErrors() {
+        return debugErrors;
+    }
+
+    public void setDebugErrors(final boolean debugErrors) {
+        this.debugErrors = debugErrors;
     }
 }

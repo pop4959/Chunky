@@ -68,6 +68,7 @@ public class TranslatorTest {
         translate(TranslationKey.FORMAT_CONFIRM);
         translate(TranslationKey.FORMAT_CONTINUE, "world");
         translate(TranslationKey.FORMAT_CONTINUE_NO_TASKS);
+        translate(TranslationKey.FORMAT_DEBUG_ERRORS, "enabled");
         translate(TranslationKey.FORMAT_DEBUG_MAP, "world", "debug/world.png", Formatting.number(1), Formatting.number(2), Formatting.number(3), Formatting.number(4), Formatting.number(5));
         translate(TranslationKey.FORMAT_DEBUG_MAP_FAILED, "world", "Access denied");
         translate(TranslationKey.FORMAT_DEBUG_MAP_START, "world");

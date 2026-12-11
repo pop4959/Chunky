@@ -11,6 +11,7 @@ public final class CommandLiteral {
     public static final String CONTINUE = "continue";
     public static final String CORNERS = "corners";
     public static final String DEBUG = "debug";
+    public static final String ERRORS = "errors";
     public static final String FILTERS = "filters";
     public static final String HELP = "help";
     public static final String INHABITED = "inhabited";
