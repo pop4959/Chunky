@@ -5,15 +5,18 @@ import java.util.Optional;
 
 public record ChunkCoordinate(int x, int z) implements Comparable<ChunkCoordinate> {
     public static Optional<ChunkCoordinate> fromRegionFile(final String regionFileName) {
-        if (!regionFileName.startsWith("r.")) {
+        if (!regionFileName.startsWith("r.") || !regionFileName.endsWith(".mca")) {
             return Optional.empty();
         }
-        final int extension = regionFileName.indexOf(".mca");
+        final int extension = regionFileName.length() - 4;
         if (extension < 2) {
             return Optional.empty();
         }
         final String regionCoordinates = regionFileName.substring(2, extension);
         final int separator = regionCoordinates.indexOf('.');
+        if (separator < 0) {
+            return Optional.empty();
+        }
         final Optional<Integer> regionX = Input.tryInteger(regionCoordinates.substring(0, separator));
         final Optional<Integer> regionZ = Input.tryInteger(regionCoordinates.substring(separator + 1));
         if (regionX.isPresent() && regionZ.isPresent()) {
