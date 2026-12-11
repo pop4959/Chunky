@@ -5,6 +5,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import org.popcraft.chunky.Chunky;
 import org.popcraft.chunky.platform.World;
 
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public final class WorldSuggestions {
@@ -15,7 +16,7 @@ public final class WorldSuggestions {
         if (chunky == null) {
             return builder.buildFuture();
         }
-        final String input = builder.getRemaining().toLowerCase();
+        final String input = builder.getRemaining().toLowerCase(Locale.ROOT);
         chunky.getServer().getWorlds().stream()
                 .map(World::getKey)
                 .filter(key -> key.contains(input))

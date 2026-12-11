@@ -16,6 +16,7 @@ import org.popcraft.chunky.util.Reflection;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -164,7 +165,7 @@ public class PaperWorld implements World {
     public void playEffect(final Player player, final String effect) {
         final Effect effectType;
         try {
-            effectType = Effect.valueOf(effect.toUpperCase());
+            effectType = Effect.valueOf(effect.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return;
         }
@@ -175,7 +176,7 @@ public class PaperWorld implements World {
 
     @Override
     public void playSound(final Player player, final String sound) {
-        final String name = sound.toLowerCase();
+        final String name = sound.toLowerCase(Locale.ROOT);
         final Sound soundType = Registry.SOUND_EVENT.keyStream()
                 .filter(key -> key.toString().equals(name) || key.getKey().equals(name) || key.getKey().replace('.', '_').equals(name))
                 .findFirst()

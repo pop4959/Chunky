@@ -11,6 +11,7 @@ import org.popcraft.chunky.command.CommandArguments;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public final class CommandSuggestions {
@@ -44,9 +45,9 @@ public final class CommandSuggestions {
             arguments.addAll(Arrays.asList(builder.getRemaining().substring(0, lastSpace).split(" ")));
         }
         arguments.add(argumentBuilder.getRemaining());
-        final String remaining = argumentBuilder.getRemaining().toLowerCase();
+        final String remaining = argumentBuilder.getRemaining().toLowerCase(Locale.ROOT);
         command.suggestions(CommandArguments.of(arguments)).stream()
-                .filter(suggestion -> suggestion.toLowerCase().contains(remaining))
+                .filter(suggestion -> suggestion.toLowerCase(Locale.ROOT).contains(remaining))
                 .forEach(argumentBuilder::suggest);
         return argumentBuilder.buildFuture();
     }

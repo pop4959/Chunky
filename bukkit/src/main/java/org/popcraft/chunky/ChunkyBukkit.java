@@ -40,6 +40,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -96,9 +97,9 @@ public final class ChunkyBukkit extends JavaPlugin implements Listener {
         final Sender bukkitSender = sender instanceof final Player player ? new BukkitPlayer(player) : new BukkitSender(sender);
         final Map<String, ChunkyCommand> commands = chunky.getCommands();
         final CommandArguments arguments = CommandArguments.of(Arrays.copyOfRange(args, Math.min(1, args.length), args.length));
-        if (args.length > 0 && commands.containsKey(args[0].toLowerCase())) {
-            if (sender.hasPermission(COMMAND_PERMISSION_KEY + args[0].toLowerCase())) {
-                commands.get(args[0].toLowerCase()).execute(bukkitSender, arguments);
+        if (args.length > 0 && commands.containsKey(args[0].toLowerCase(Locale.ROOT))) {
+            if (sender.hasPermission(COMMAND_PERMISSION_KEY + args[0].toLowerCase(Locale.ROOT))) {
+                commands.get(args[0].toLowerCase(Locale.ROOT)).execute(bukkitSender, arguments);
             } else {
                 bukkitSender.sendMessage(TranslationKey.COMMAND_NO_PERMISSION);
             }
@@ -118,12 +119,12 @@ public final class ChunkyBukkit extends JavaPlugin implements Listener {
         final Map<String, ChunkyCommand> commands = chunky.getCommands();
         if (args.length == 1) {
             commands.keySet().stream().filter(name -> sender.hasPermission(COMMAND_PERMISSION_KEY + name)).forEach(suggestions::add);
-        } else if (commands.containsKey(args[0].toLowerCase()) && sender.hasPermission(COMMAND_PERMISSION_KEY + args[0].toLowerCase())) {
+        } else if (commands.containsKey(args[0].toLowerCase(Locale.ROOT)) && sender.hasPermission(COMMAND_PERMISSION_KEY + args[0].toLowerCase(Locale.ROOT))) {
             final CommandArguments arguments = CommandArguments.of(Arrays.copyOfRange(args, 1, args.length));
-            suggestions.addAll(commands.get(args[0].toLowerCase()).suggestions(arguments));
+            suggestions.addAll(commands.get(args[0].toLowerCase(Locale.ROOT)).suggestions(arguments));
         }
         return suggestions.stream()
-                .filter(s -> s.toLowerCase().contains(args[args.length - 1].toLowerCase()))
+                .filter(s -> s.toLowerCase(Locale.ROOT).contains(args[args.length - 1].toLowerCase(Locale.ROOT)))
                 .toList();
     }
 

@@ -5,6 +5,7 @@ import org.popcraft.chunky.iterator.PatternType;
 import org.popcraft.chunky.platform.World;
 import org.popcraft.chunky.shape.ShapeType;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public final class Input {
@@ -22,7 +23,7 @@ public final class Input {
         if (input == null || input.isEmpty()) {
             return Optional.empty();
         }
-        final String inputLower = input.toLowerCase();
+        final String inputLower = input.toLowerCase(Locale.ROOT);
         if (PatternType.ALL.contains(inputLower)) {
             return Optional.of(inputLower);
         }
@@ -33,7 +34,7 @@ public final class Input {
         if (input == null || input.isEmpty()) {
             return Optional.empty();
         }
-        final String inputLower = input.toLowerCase();
+        final String inputLower = input.toLowerCase(Locale.ROOT);
         if (ShapeType.all().contains(inputLower)) {
             return Optional.of(inputLower);
         }

@@ -13,6 +13,7 @@ import org.popcraft.chunky.util.Input;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -187,7 +188,7 @@ public class BukkitWorld implements World {
     public void playEffect(final Player player, final String effect) {
         final Effect effectType;
         try {
-            effectType = Effect.valueOf(effect.toUpperCase());
+            effectType = Effect.valueOf(effect.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return;
         }
@@ -200,7 +201,7 @@ public class BukkitWorld implements World {
     public void playSound(final Player player, final String sound) {
         final Sound soundType;
         try {
-            soundType = Sound.valueOf(sound.toUpperCase());
+            soundType = Sound.valueOf(sound.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return;
         }
