@@ -24,6 +24,7 @@
   "format_confirm": "Nemate šta da potvrdite!",
   "format_continue": "Proces nastavljen za %s.",
   "format_continue_no_tasks": "Nema procesa za nastavak.",
+  "format_debug_errors": "Error logging %s.",
   "format_debug_map": "Generacijska mapa za %s sačuvana kao %s. Potpuno: %s, Neosvijetljeno ili nesačuvano: %s, Nedovršeno: %s, Nevažeće: %s, Nije generisano: %s",
   "format_debug_map_failed": "&cGreška pri čuvanju generacijske mape za %s (%s).",
   "format_debug_map_start": "Kreiranje generacijske mape za %s...",
