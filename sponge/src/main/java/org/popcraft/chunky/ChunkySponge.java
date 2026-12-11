@@ -284,6 +284,28 @@ public class ChunkySponge {
                     return CommandResult.success();
                 })
                 .build();
+        final Command.Parameterized startAllCommand = Command.builder()
+                .permission("chunky.command.start")
+                .addParameters(
+                        Parameter.string().key(CommandLiteral.SHAPE).terminal().completer(SuggestionProviders.SHAPES).build(),
+                        Parameter.string().key(CommandLiteral.X).terminal().build(),
+                        Parameter.string().key(CommandLiteral.Z).terminal().build(),
+                        Parameter.string().key(CommandLiteral.RADIUS_X).terminal().build(),
+                        Parameter.string().key(CommandLiteral.RADIUS_Z).terminal().build()
+                )
+                .terminal(true)
+                .executor(ctx -> {
+                    final List<String> args = new ArrayList<>();
+                    args.add("*");
+                    ctx.one(Parameter.key(CommandLiteral.SHAPE, String.class)).ifPresent(args::add);
+                    ctx.one(Parameter.key(CommandLiteral.X, String.class)).ifPresent(args::add);
+                    ctx.one(Parameter.key(CommandLiteral.Z, String.class)).ifPresent(args::add);
+                    ctx.one(Parameter.key(CommandLiteral.RADIUS_X, String.class)).ifPresent(args::add);
+                    ctx.one(Parameter.key(CommandLiteral.RADIUS_Z, String.class)).ifPresent(args::add);
+                    executeSpongeCommand(ctx, CommandLiteral.START, args);
+                    return CommandResult.success();
+                })
+                .build();
         final Command.Parameterized startCommand = Command.builder()
                 .permission("chunky.command.start")
                 .addParameters(
@@ -306,6 +328,7 @@ public class ChunkySponge {
                     executeSpongeCommand(ctx, CommandLiteral.START, args);
                     return CommandResult.success();
                 })
+                .addChild(startAllCommand, "*")
                 .build();
         final Command.Parameterized trimCommand = Command.builder()
                 .permission("chunky.command.trim")

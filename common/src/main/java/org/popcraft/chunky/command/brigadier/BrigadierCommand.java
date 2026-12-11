@@ -93,6 +93,13 @@ public abstract class BrigadierCommand<S> {
                 argument(CommandLiteral.CENTER_Z, word()),
                 argument(CommandLiteral.RADIUS_X, word()),
                 argument(CommandLiteral.RADIUS_Z, word()));
+        registerCommand(command, CommandLiteral.START,
+                literal("*"),
+                suggestedArgument(CommandLiteral.SHAPE, string()),
+                argument(CommandLiteral.CENTER_X, word()),
+                argument(CommandLiteral.CENTER_Z, word()),
+                argument(CommandLiteral.RADIUS_X, word()),
+                argument(CommandLiteral.RADIUS_Z, word()));
         registerCommand(command, CommandLiteral.TRIM,
                 world(),
                 suggestedArgument(CommandLiteral.SHAPE, string()),

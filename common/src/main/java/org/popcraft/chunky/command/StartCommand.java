@@ -25,14 +25,19 @@ public class StartCommand implements ChunkyCommand {
 
     @Override
     public void execute(final Sender sender, final CommandArguments arguments) {
+        boolean allWorlds = false;
         if (arguments.size() > 0) {
             final String worldName = arguments.next().orElse("");
-            final Optional<World> world = Input.tryWorld(chunky, worldName);
-            if (world.isPresent()) {
-                chunky.getSelection().world(world.get());
+            if ("*".equals(worldName)) {
+                allWorlds = true;
             } else {
-                sender.sendMessagePrefixed(TranslationKey.FORMAT_WORLD_NOT_FOUND, worldName, Formatting.worlds(chunky.getServer().getWorlds()));
-                return;
+                final Optional<World> world = Input.tryWorld(chunky, worldName);
+                if (world.isPresent()) {
+                    chunky.getSelection().world(world.get());
+                } else {
+                    sender.sendMessagePrefixed(TranslationKey.FORMAT_WORLD_NOT_FOUND, worldName, Formatting.worlds(chunky.getServer().getWorlds()));
+                    return;
+                }
             }
         }
         if (arguments.size() > 1) {
@@ -73,16 +78,31 @@ public class StartCommand implements ChunkyCommand {
                 return;
             }
         }
-        final Selection current = chunky.getSelection().build();
-        if (chunky.getGenerationTasks().containsKey(current.world().getName())) {
-            sender.sendMessagePrefixed(TranslationKey.FORMAT_STARTED_ALREADY, current.world().getName());
+        final List<Selection> selections = new ArrayList<>();
+        if (allWorlds) {
+            final World selectedWorld = chunky.getSelection().build().world();
+            for (final World world : chunky.getServer().getWorlds()) {
+                selections.add(chunky.getSelection().world(world).build());
+            }
+            chunky.getSelection().world(selectedWorld);
+        } else {
+            selections.add(chunky.getSelection().build());
+        }
+        selections.removeIf(current -> {
+            if (chunky.getGenerationTasks().containsKey(current.world().getName())) {
+                sender.sendMessagePrefixed(TranslationKey.FORMAT_STARTED_ALREADY, current.world().getName());
+                return true;
+            }
+            return false;
+        });
+        if (selections.isEmpty()) {
             return;
         }
-        if (current.radiusX() > chunky.getLimit()) {
+        if (selections.getFirst().radiusX() > chunky.getLimit()) {
             sender.sendMessagePrefixed(TranslationKey.FORMAT_START_LIMIT, Formatting.number(chunky.getLimit()));
             return;
         }
-        final Runnable startAction = () -> {
+        final Runnable startAction = () -> selections.forEach(current -> {
             if (chunky.getGenerationTasks().containsKey(current.world().getName())) {
                 sender.sendMessagePrefixed(TranslationKey.FORMAT_STARTED_ALREADY, current.world().getName());
                 return;
@@ -94,8 +114,8 @@ public class StartCommand implements ChunkyCommand {
             chunky.getGenerationTasks().put(current.world().getName(), generationTask);
             chunky.getScheduler().runTask(generationTask);
             sender.sendMessagePrefixed(TranslationKey.FORMAT_START, current.world().getName(), translate("shape_" + current.shape()), Formatting.number(current.centerX()), Formatting.number(current.centerZ()), Formatting.radius(current));
-        };
-        if (chunky.getTaskLoader().loadTask(current.world()).filter(task -> !task.isCancelled()).isPresent()) {
+        });
+        if (selections.stream().anyMatch(current -> chunky.getTaskLoader().loadTask(current.world()).filter(task -> !task.isCancelled()).isPresent())) {
             chunky.setPendingAction(sender, startAction);
             sender.sendMessagePrefixed(TranslationKey.FORMAT_START_CONFIRM, "/chunky continue", "/chunky confirm");
         } else {
@@ -108,6 +128,7 @@ public class StartCommand implements ChunkyCommand {
         if (arguments.size() == 1) {
             final List<String> suggestions = new ArrayList<>();
             chunky.getServer().getWorlds().forEach(world -> suggestions.add(world.getName()));
+            suggestions.add("*");
             return suggestions;
         } else if (arguments.size() == 2) {
             return ShapeType.all();
