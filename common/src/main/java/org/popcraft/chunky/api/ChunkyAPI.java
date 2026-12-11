@@ -84,4 +84,11 @@ public interface ChunkyAPI {
      * @param listener The listener
      */
     void onGenerationComplete(final Consumer<GenerationCompleteEvent> listener);
+
+    /**
+     * Remove a listener from all events.
+     *
+     * @param listener The listener
+     */
+    void removeListener(final Consumer<?> listener);
 }

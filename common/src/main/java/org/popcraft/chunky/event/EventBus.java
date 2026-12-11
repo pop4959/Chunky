@@ -32,6 +32,10 @@ public final class EventBus {
         subscribers.computeIfAbsent(eventClass, x -> new CopyOnWriteArraySet<>()).remove(subscriber);
     }
 
+    public void unsubscribe(final Consumer<?> subscriber) {
+        subscribers.values().forEach(eventSubscribers -> eventSubscribers.remove(subscriber));
+    }
+
     public void unsubscribeAll() {
         subscribers.clear();
     }

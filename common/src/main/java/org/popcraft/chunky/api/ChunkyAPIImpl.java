@@ -113,4 +113,9 @@ public class ChunkyAPIImpl implements ChunkyAPI {
     public void onGenerationComplete(final Consumer<GenerationCompleteEvent> event) {
         chunky.getEventBus().subscribe(GenerationCompleteEvent.class, event);
     }
+
+    @Override
+    public void removeListener(final Consumer<?> event) {
+        chunky.getEventBus().unsubscribe(event);
+    }
 }
