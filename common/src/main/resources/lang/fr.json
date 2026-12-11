@@ -24,6 +24,7 @@
   "format_confirm": "Rien à confirmer !",
   "format_continue": "La tâche se poursuit pour %s.",
   "format_continue_no_tasks": "Aucune tâche à continuer.",
+  "format_debug_errors": "Error logging %s.",
   "format_debug_map": "Génération de la carte %s enregistrée dans %s. Plein : %s, non allumé ou non sauvegardé : %s, Incomplet : %s, Invalide : %s, Non généré : %s",
   "format_debug_map_failed": "&cImpossible de sauvegarder la carte de génération pour %s (%s).",
   "format_debug_map_start": "Création de la carte généré pour %s...",
