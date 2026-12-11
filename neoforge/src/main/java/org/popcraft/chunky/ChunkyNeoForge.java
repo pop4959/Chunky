@@ -32,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ChunkyNeoForge {
     public static final String MOD_ID = "chunky";
     public static final boolean MOONRISE_LOADED = ModList.get().isLoaded("moonrise");
+    public static final boolean SYNC_CHUNK_WRITES = Boolean.getBoolean("chunky.syncChunkWrites");
     private Chunky chunky;
     private final Map<Identifier, ServerBossEvent> bossBars = new ConcurrentHashMap<>();
 

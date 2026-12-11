@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ChunkyFabric implements ModInitializer {
     public static final boolean MOONRISE_LOADED = FabricLoader.getInstance().isModLoaded("moonrise");
+    public static final boolean SYNC_CHUNK_WRITES = Boolean.getBoolean("chunky.syncChunkWrites");
     private Chunky chunky;
     private final Map<Identifier, ServerBossEvent> bossBars = new ConcurrentHashMap<>();
 

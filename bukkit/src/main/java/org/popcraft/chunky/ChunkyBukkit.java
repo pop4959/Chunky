@@ -49,6 +49,7 @@ import static org.popcraft.chunky.util.Translator.translate;
 
 public final class ChunkyBukkit extends JavaPlugin implements Listener {
     private static final String COMMAND_PERMISSION_KEY = "chunky.command.";
+    private static final boolean SYNC_CHUNK_WRITES = Boolean.getBoolean("chunky.syncChunkWrites");
     private Chunky chunky;
 
     @Override
@@ -79,7 +80,7 @@ public final class ChunkyBukkit extends JavaPlugin implements Listener {
         metrics.addCustomChart(new AdvancedPie("dimension", () -> TaskMetrics.count(chunky, selection -> ((BukkitWorld) selection.world()).getDimension())));
         getServer().getPluginManager().registerEvents(this, this);
         if (!Paper.isPaper()) {
-            disablePauseWhenEmptySeconds();
+            updateServerProperties();
         }
     }
 
@@ -137,18 +138,27 @@ public final class ChunkyBukkit extends JavaPlugin implements Listener {
         chunky.getRegionCache().clear(event.getWorld().getName());
     }
 
-    private void disablePauseWhenEmptySeconds() {
+    private void updateServerProperties() {
         final Path serverPropertiesPath = Path.of(".").resolve("server.properties");
         final File serverPropertiesFile = serverPropertiesPath.toFile();
         final Properties serverProperties = new Properties();
         try (final FileInputStream serverPropertiesFileInputStream = new FileInputStream(serverPropertiesFile)) {
             serverProperties.load(serverPropertiesFileInputStream);
             final Optional<Integer> pauseWhenEmptySeconds = Input.tryInteger(serverProperties.getProperty("pause-when-empty-seconds"));
-            if (pauseWhenEmptySeconds.isPresent() && pauseWhenEmptySeconds.get() > 0) {
+            final boolean pauseWhenEmpty = pauseWhenEmptySeconds.isPresent() && pauseWhenEmptySeconds.get() > 0;
+            if (pauseWhenEmpty) {
                 serverProperties.setProperty("pause-when-empty-seconds", "0");
+            }
+            final boolean syncChunkWrites = !SYNC_CHUNK_WRITES && Boolean.parseBoolean(serverProperties.getProperty("sync-chunk-writes", "true"));
+            if (syncChunkWrites) {
+                serverProperties.setProperty("sync-chunk-writes", "false");
+            }
+            if (pauseWhenEmpty || syncChunkWrites) {
                 try (final FileOutputStream serverPropertiesFileOutputStream = new FileOutputStream(serverPropertiesFile)) {
                     serverProperties.store(serverPropertiesFileOutputStream, "Minecraft server properties");
-                    getLogger().warning(() -> translate(TranslationKey.ERROR_PAUSE_WHEN_EMPTY_SECONDS));
+                    if (pauseWhenEmpty) {
+                        getLogger().warning(() -> translate(TranslationKey.ERROR_PAUSE_WHEN_EMPTY_SECONDS));
+                    }
                 } catch (IOException e) {
                     e.printStackTrace();
                 }

@@ -14,11 +14,15 @@ public class ChunkyMixinPlugin implements IMixinConfigPlugin {
             "org.popcraft.chunky.mixin.ChunkHolderMixin",
             "org.popcraft.chunky.mixin.ChunkMapPatchMixin"
     );
+    private static final String REGION_FILE_MIXIN = "org.popcraft.chunky.mixin.RegionFileMixin";
     private boolean applyUnloadPriorityMixins;
+    private boolean applyRegionFileMixin;
 
     @Override
     public void onLoad(final String mixinPackage) {
-        this.applyUnloadPriorityMixins = BOOST_UNLOAD_PRIORITY && !FabricLoader.getInstance().isModLoaded("moonrise");
+        final boolean moonrise = FabricLoader.getInstance().isModLoaded("moonrise");
+        this.applyUnloadPriorityMixins = BOOST_UNLOAD_PRIORITY && !moonrise;
+        this.applyRegionFileMixin = !moonrise && !FabricLoader.getInstance().isModLoaded("c2me");
     }
 
     @Override
@@ -30,6 +34,9 @@ public class ChunkyMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
         if (UNLOAD_PRIORITY_MIXINS.contains(mixinClassName)) {
             return applyUnloadPriorityMixins;
+        }
+        if (REGION_FILE_MIXIN.equals(mixinClassName)) {
+            return applyRegionFileMixin;
         }
         return true;
     }
