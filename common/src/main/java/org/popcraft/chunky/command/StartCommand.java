@@ -83,6 +83,10 @@ public class StartCommand implements ChunkyCommand {
             return;
         }
         final Runnable startAction = () -> {
+            if (chunky.getGenerationTasks().containsKey(current.world().getName())) {
+                sender.sendMessagePrefixed(TranslationKey.FORMAT_STARTED_ALREADY, current.world().getName());
+                return;
+            }
             final GenerationTask generationTask = new GenerationTask(chunky, current);
             if (sender.isPlayer()) {
                 generationTask.setOwner(sender.getName());
