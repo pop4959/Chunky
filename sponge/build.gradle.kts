@@ -43,7 +43,7 @@ oreDeployment {
     defaultPublication {
         projectId.set("${project.property("oreProjectId")}")
         createForumPost.set(false)
-        versionBody.set("")
+        versionBody.set("${project.property("description")}")
         publishArtifacts.setFrom(tasks.shadowJar)
     }
 }
