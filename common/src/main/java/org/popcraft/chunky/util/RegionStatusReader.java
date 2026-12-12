@@ -17,20 +17,22 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class RegionStatusReader implements AutoCloseable {
-    static final ChunkFilter FILTER = ChunkFilter.ofTags(RegionStatusReader::isIncomplete, "xPos", "zPos", "Status", "isLightOn", "LastUpdate")
+    static final ChunkFilter FILTER = ChunkFilter.ofTags(RegionStatusReader::isIncomplete, "xPos", "zPos", "Status", "isLightOn", "LastUpdate", "DataVersion")
             .withAlias("Status", "status");
     private static final boolean UPDATE_CHUNK_NBT = Boolean.getBoolean("chunky.updateChunkNbt");
-    private static final boolean LOAD_OUTDATED_CHUNKS = Boolean.getBoolean("chunky.loadOutdatedChunks");
+    private static final boolean LOAD_OUTDATED_CHUNKS = Boolean.parseBoolean(System.getProperty("chunky.loadOutdatedChunks", "true"));
     private static final int THREADS = Math.max(1, Input.tryInteger(System.getProperty("chunky.regionReaderThreads")).orElse(Runtime.getRuntime().availableProcessors() / 4));
     private final Path regionDirectory;
     private final RegionCache.WorldState worldState;
+    private final int dataVersion;
     private final ExecutorService executor;
     private final Map<Long, CompletableFuture<Void>> regions = new ConcurrentHashMap<>();
     private final Set<Long> incompleteChunks = ConcurrentHashMap.newKeySet();
 
-    public RegionStatusReader(final String worldName, final Path regionDirectory, final RegionCache.WorldState worldState) {
+    public RegionStatusReader(final String worldName, final Path regionDirectory, final RegionCache.WorldState worldState, final int dataVersion) {
         this.regionDirectory = regionDirectory;
         this.worldState = worldState;
+        this.dataVersion = dataVersion;
         final AtomicInteger count = new AtomicInteger();
         this.executor = Executors.newFixedThreadPool(THREADS, runnable -> {
             final Thread thread = new Thread(runnable, "Chunky Region Reader - %s #%d".formatted(worldName, count.incrementAndGet()));
@@ -40,7 +42,7 @@ public final class RegionStatusReader implements AutoCloseable {
     }
 
     public CompletableFuture<ChunkState> getState(final int x, final int z) {
-        if (UPDATE_CHUNK_NBT || LOAD_OUTDATED_CHUNKS) {
+        if (UPDATE_CHUNK_NBT) {
             return CompletableFuture.completedFuture(ChunkState.UNKNOWN);
         }
         final int regionX = x >> 5;
@@ -68,13 +70,19 @@ public final class RegionStatusReader implements AutoCloseable {
         final RegionFile regionFile = new RegionFile(file.toFile(), FILTER, part, THREADS);
         for (final Chunk chunk : regionFile.getChunks()) {
             if (chunk.getData() instanceof final CompoundTag data && isValid(data, chunk.getX(), chunk.getZ())) {
-                if (isFull(data)) {
+                if (isFull(data) && !isOutdated(data)) {
                     worldState.setGenerated(chunk.getX(), chunk.getZ());
                 } else {
                     incompleteChunks.add(ChunkMath.pack(chunk.getX(), chunk.getZ()));
                 }
             }
         }
+    }
+
+    private boolean isOutdated(final CompoundTag data) {
+        return LOAD_OUTDATED_CHUNKS && dataVersion > 0 && data.getInt("DataVersion")
+                .map(chunkDataVersion -> chunkDataVersion.value() < dataVersion)
+                .orElse(true);
     }
 
     static boolean isValid(final CompoundTag data, final int x, final int z) {

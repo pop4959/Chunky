@@ -3,6 +3,7 @@ package org.popcraft.chunky.platform;
 import org.popcraft.chunky.ChunkySponge;
 import org.popcraft.chunky.integration.Integration;
 import org.spongepowered.api.ResourceKey;
+import org.spongepowered.api.Sponge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -41,6 +42,11 @@ public class SpongeServer implements Server {
     @Override
     public int getMaxWorldSize() {
         return MAX_WORLD_SIZE;
+    }
+
+    @Override
+    public int getDataVersion() {
+        return Sponge.platform().minecraftVersion().dataVersion().orElse(0);
     }
 
     @Override

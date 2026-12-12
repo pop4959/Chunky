@@ -1,5 +1,6 @@
 package org.popcraft.chunky.platform;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -59,6 +60,11 @@ public class NeoForgeServer implements Server {
         } else {
             return server.getAbsoluteMaxWorldSize();
         }
+    }
+
+    @Override
+    public int getDataVersion() {
+        return SharedConstants.getCurrentVersion().dataVersion().version();
     }
 
     @Override

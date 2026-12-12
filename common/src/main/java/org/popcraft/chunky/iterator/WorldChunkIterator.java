@@ -2,8 +2,8 @@ package org.popcraft.chunky.iterator;
 
 import org.popcraft.chunky.Chunky;
 import org.popcraft.chunky.Selection;
+import org.popcraft.chunky.nbt.CompoundTag;
 import org.popcraft.chunky.nbt.StringTag;
-import org.popcraft.chunky.nbt.TagType;
 import org.popcraft.chunky.nbt.util.Chunk;
 import org.popcraft.chunky.nbt.util.ChunkFilter;
 import org.popcraft.chunky.nbt.util.RegionFile;
@@ -30,6 +30,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
 public class WorldChunkIterator implements ChunkIterator {
+    private static final ChunkFilter FILTER = ChunkFilter.ofTags(WorldChunkIterator::isComplete, "Status", "retrogen")
+            .withAlias("Status", "status");
     private final Chunky chunky;
     private final int minRegionX;
     private final int minRegionZ;
@@ -123,19 +125,19 @@ public class WorldChunkIterator implements ChunkIterator {
                         .orElseThrow(IllegalStateException::new);
                 final int regionX = regionCoordinate.x();
                 final int regionZ = regionCoordinate.z();
-                final RegionFile regionFile = new RegionFile(region.toFile(), ChunkFilter.of(TagType.STRING, "Status").withAlias("Status", "status"));
+                final RegionFile regionFile = new RegionFile(region.toFile(), FILTER);
                 for (final ChunkCoordinate offset : Hilbert.chunkCoordinateOffsets()) {
                     final ChunkCoordinate chunkCoordinate = new ChunkCoordinate((regionX << 5) + offset.x(), (regionZ << 5) + offset.z());
-                    final String status = regionFile.getChunk(chunkCoordinate.x(), chunkCoordinate.z())
+                    final CompoundTag data = regionFile.getChunk(chunkCoordinate.x(), chunkCoordinate.z())
                             .map(Chunk::getData)
-                            .filter(StringTag.class::isInstance)
-                            .map(StringTag.class::cast)
-                            .map(StringTag::value)
+                            .filter(CompoundTag.class::isInstance)
+                            .map(CompoundTag.class::cast)
                             .orElse(null);
+                    final String status = data == null ? null : data.getString("Status").map(StringTag::value).orElse(null);
                     if (status == null || "minecraft:empty".equals(status) || "empty".equals(status)) {
                         continue;
                     }
-                    final boolean full = "minecraft:full".equals(status) || "full".equals(status);
+                    final boolean full = isFull(status) || isFull(getRetrogenTargetStatus(data));
                     if (!forceLoadExistingChunks) {
                         if (full) {
                             fullChunks.add(chunkCoordinate);
@@ -187,6 +189,24 @@ public class WorldChunkIterator implements ChunkIterator {
             e.printStackTrace();
             return false;
         }
+    }
+
+    private static boolean isFull(final String status) {
+        return "minecraft:full".equals(status) || "full".equals(status);
+    }
+
+    private static String getRetrogenTargetStatus(final CompoundTag data) {
+        return data.getCompound("retrogen")
+                .flatMap(retrogen -> retrogen.getString("target_status"))
+                .map(StringTag::value)
+                .orElse(null);
+    }
+
+    private static boolean isComplete(final CompoundTag data) {
+        return data.getString("Status")
+                .map(StringTag::value)
+                .filter(status -> isFull(status) || data.get("retrogen").isPresent())
+                .isPresent();
     }
 
     private boolean isInBounds(final ChunkCoordinate chunkCoordinate) {

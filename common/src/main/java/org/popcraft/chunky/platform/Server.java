@@ -16,6 +16,8 @@ public interface Server {
 
     int getMaxWorldSize();
 
+    int getDataVersion();
+
     Sender getConsole();
 
     Collection<Player> getPlayers();

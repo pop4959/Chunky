@@ -43,6 +43,12 @@ public class BukkitServer implements Server {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public int getDataVersion() {
+        return plugin.getServer().getUnsafe().getDataVersion();
+    }
+
+    @Override
     public Sender getConsole() {
         return new BukkitSender(plugin.getServer().getConsoleSender());
     }

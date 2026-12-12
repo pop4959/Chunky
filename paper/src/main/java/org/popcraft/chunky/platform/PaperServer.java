@@ -47,6 +47,12 @@ public class PaperServer implements Server {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public int getDataVersion() {
+        return plugin.getServer().getUnsafe().getDataVersion();
+    }
+
+    @Override
     public Sender getConsole() {
         return new PaperSender(plugin.getServer().getConsoleSender());
     }

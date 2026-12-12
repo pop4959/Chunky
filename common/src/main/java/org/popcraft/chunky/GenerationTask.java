@@ -159,7 +159,7 @@ public class GenerationTask implements Runnable {
         final Semaphore working = new Semaphore(maxWorkingCount);
         final boolean forceLoadExistingChunks = chunky.getConfig().isForceLoadExistingChunks();
         final RegionStatusReader regionStatusReader = !forceLoadExistingChunks ?
-                selection.world().getRegionDirectory().map(regionDirectory -> new RegionStatusReader(selection.world().getName(), regionDirectory, worldState)).orElse(null) :
+                selection.world().getRegionDirectory().map(regionDirectory -> new RegionStatusReader(selection.world().getName(), regionDirectory, worldState, chunky.getServer().getDataVersion())).orElse(null) :
                 null;
         startTime.set(System.currentTimeMillis());
         lastAutomaticSave = startTime.get();
