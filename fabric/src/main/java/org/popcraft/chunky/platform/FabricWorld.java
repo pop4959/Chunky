@@ -121,12 +121,12 @@ public class FabricWorld implements World {
                             // workaround to prevent memory leaks in vanilla chunk system when racing with entity chunks
                             CompletableFuture<?> pendingFullStateConfirmation = ((ChunkHolderAccess) holder).chunky$getPendingFullStateConfirmation();
                             if (pendingFullStateConfirmation != null && !pendingFullStateConfirmation.isDone()) {
-                                return pendingFullStateConfirmation.thenApply(o -> null).completeOnTimeout(null, FULL_STATE_CONFIRMATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                                        .thenComposeAsync(o -> CompletableFuture.runAsync(() -> {}, mainThreadExecutor), mainThreadExecutor);
+                                return pendingFullStateConfirmation.thenApplyAsync(o -> null, mainThreadExecutor).completeOnTimeout(null, FULL_STATE_CONFIRMATION_TIMEOUT_SECONDS, TimeUnit.SECONDS);
                             }
                         }
-                        return CompletableFuture.runAsync(() -> {}, mainThreadExecutor);
+                        return CompletableFuture.completedFuture(null);
                     }, mainThreadExecutor)
+                    .thenApplyAsync(Function.identity(), mainThreadExecutor)
                     .whenCompleteAsync((ignored, throwable) -> {
                         serverChunkCache.removeTicketWithRadius(CHUNKY, chunkPos, 0);
                         ((MinecraftServerExtension) world.getServer()).chunky$markChunkSystemHousekeeping();
