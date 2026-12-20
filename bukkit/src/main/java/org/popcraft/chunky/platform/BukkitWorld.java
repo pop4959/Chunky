@@ -77,23 +77,34 @@ public class BukkitWorld implements World {
         final CompletableFuture<Void> chunkFuture = this.getChunkFuture(x, z);
         if (TICKING_LOAD_DURATION > 0) {
             final CompletableFuture<Void> removeTicketFuture = new CompletableFuture<>();
-            chunkFuture.thenAccept(ignored -> {
+            final CompletableFuture<Void> scheduled = chunkFuture.thenAccept(ignored -> {
                 final Runnable addTicketTask = () -> world.addPluginChunkTicket(x, z, plugin);
                 final Runnable removeTicketTask = () -> {
-                    world.removePluginChunkTicket(x, z, plugin);
-                    removeTicketFuture.complete(null);
+                    try {
+                        world.removePluginChunkTicket(x, z, plugin);
+                        removeTicketFuture.complete(null);
+                    } catch (RuntimeException e) {
+                        removeTicketFuture.completeExceptionally(e);
+                        throw e;
+                    }
                 };
                 if (Folia.isFolia()) {
                     final org.bukkit.Location location = new org.bukkit.Location(world, x << 4, 0, z << 4);
                     Folia.schedule(plugin, location, addTicketTask);
-                    CompletableFuture.runAsync(() -> Folia.schedule(plugin, location, removeTicketTask), CompletableFuture.delayedExecutor(TICKING_LOAD_DURATION, TimeUnit.SECONDS));
+                    CompletableFuture.runAsync(() -> Folia.schedule(plugin, location, removeTicketTask), CompletableFuture.delayedExecutor(TICKING_LOAD_DURATION, TimeUnit.SECONDS))
+                            .exceptionally(error -> {
+                                removeTicketFuture.completeExceptionally(error);
+                                return null;
+                            });
                 } else {
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, addTicketTask);
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, removeTicketTask, TICKING_LOAD_DURATION * 20L);
+                    if (plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, addTicketTask) == -1
+                            || plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, removeTicketTask, TICKING_LOAD_DURATION * 20L) == -1) {
+                        throw new IllegalStateException("Could not schedule chunk ticket in " + world.getName());
+                    }
                 }
             });
             if (AWAIT_TICKET_REMOVAL) {
-                return removeTicketFuture;
+                return scheduled.thenCompose(ignored -> removeTicketFuture);
             }
         }
         return chunkFuture;

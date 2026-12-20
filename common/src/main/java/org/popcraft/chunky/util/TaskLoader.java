@@ -109,7 +109,7 @@ public class TaskLoader {
     }
 
     public void saveTask(final GenerationTask task) {
-        saveTask(task, task.getCount(), task.getTotalTime());
+        saveTask(task, task.getResumeCount(), task.getTotalTime());
     }
 
     public synchronized void saveTask(final GenerationTask task, final long count, final long time) {

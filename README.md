@@ -12,6 +12,12 @@ Pre-generate chunks, quickly, efficiently, and safely!
 - [Pre-generating Chunks](https://github.com/pop4959/Chunky/wiki/Pregeneration)
 - [Command Reference](https://github.com/pop4959/Chunky/wiki/Commands)
 
+## Building and testing
+
+Install JDK 25 and use the included Gradle wrapper. To run the shared tests, use `./gradlew :chunky-common:test` (Windows: `.\gradlew.bat :chunky-common:test`). Run the wrapper with `build` to build all supported versions. Each platform's JAR is placed under its `build/libs` folder.
+
+If a chunk fails to load during pre-generation, Chunky pauses the task and prints the world and chunk coordinates. After resolving the reported problem, use `/chunky continue` to retry from the saved checkpoint.
+
 ## Support
 
 For questions about Chunky, first try the [Wiki](https://github.com/pop4959/Chunky/wiki) to see if your question is already answered there.

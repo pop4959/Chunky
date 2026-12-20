@@ -109,6 +109,7 @@
   "task_trim_update": "Task running for %s. Processed: %s regions (%s%%)",
   "task_done": "Task finished for %s. Processed: %s chunks (%s%%), Total time: %s:%s:%s",
   "task_stopped": "Task stopped for %s.",
+  "task_chunk_failed": "Task paused for %s after chunk (%d, %d) failed. Use %s to retry.",
   "task_update": "Task running for %s. Processed: %s chunks (%s%%), ETA: %s:%s:%s, Rate: %s cps, Current: %s, %s",
   "time_day": "%s day",
   "time_days": "%s days",

@@ -67,18 +67,27 @@ public class PaperWorld implements World {
         final CompletableFuture<Void> chunkFuture = CompletableFuture.allOf(world.getChunkAtAsync(x, z, true));
         if (TICKING_LOAD_DURATION > 0) {
             final CompletableFuture<Void> removeTicketFuture = new CompletableFuture<>();
-            chunkFuture.thenAccept(ignored -> {
+            final CompletableFuture<Void> scheduled = chunkFuture.thenAccept(ignored -> {
                 final Runnable addTicketTask = () -> world.addPluginChunkTicket(x, z, plugin);
                 final Runnable removeTicketTask = () -> {
-                    world.removePluginChunkTicket(x, z, plugin);
-                    removeTicketFuture.complete(null);
+                    try {
+                        world.removePluginChunkTicket(x, z, plugin);
+                        removeTicketFuture.complete(null);
+                    } catch (RuntimeException e) {
+                        removeTicketFuture.completeExceptionally(e);
+                        throw e;
+                    }
                 };
                 final org.bukkit.Location location = new org.bukkit.Location(world, x << 4, 0, z << 4);
                 plugin.getServer().getRegionScheduler().execute(plugin, location, addTicketTask);
-                CompletableFuture.runAsync(() -> plugin.getServer().getRegionScheduler().execute(plugin, location, removeTicketTask), CompletableFuture.delayedExecutor(TICKING_LOAD_DURATION, TimeUnit.SECONDS));
+                CompletableFuture.runAsync(() -> plugin.getServer().getRegionScheduler().execute(plugin, location, removeTicketTask), CompletableFuture.delayedExecutor(TICKING_LOAD_DURATION, TimeUnit.SECONDS))
+                        .exceptionally(error -> {
+                            removeTicketFuture.completeExceptionally(error);
+                            return null;
+                        });
             });
             if (AWAIT_TICKET_REMOVAL) {
-                return removeTicketFuture;
+                return scheduled.thenCompose(ignored -> removeTicketFuture);
             }
         }
         return chunkFuture;

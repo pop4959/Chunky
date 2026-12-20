@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 
 public class RateLimiter {
     private static final long SLOT_MILLIS = 100;
@@ -36,8 +37,8 @@ public class RateLimiter {
         }
     }
 
-    public long acquire(final Semaphore working, final int maxWorkingCount) {
-        while (limit > 0 && !Thread.currentThread().isInterrupted()) {
+    public long acquire(final Semaphore working, final int maxWorkingCount, final BooleanSupplier stopped) {
+        while (limit > 0 && !stopped.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
             final long delay;
             synchronized (this) {
                 delay = delay(System.currentTimeMillis(), System.nanoTime(), maxWorkingCount - working.availablePermits());
