@@ -1,5 +1,5 @@
 {
-  "border_dependency_update": "Chunky需要更新才能使用ChunkyBorder！",
+  "border_dependency_update": "Chunky需要更新才能使用Chunky Border！",
   "border_load_failed": "未找到已保存的边界。",
   "border_save_failed": "无法保存边界。",
   "command_no_permission": "&c你没有运行此命令的权限。",
